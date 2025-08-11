@@ -1,0 +1,29 @@
+[
+  {
+    "id": "offer1",
+    "resource": "Wood (General)",
+    "amount": 64,
+    "wantResource": "Emeralds",
+    "wantAmount": 1,
+    "country": "marquet",
+    "undeletable": true
+  },
+  {
+    "id": "offer2",
+    "resource": "TNT",
+    "amount": 3,
+    "wantResource": "Emeralds",
+    "wantAmount": 8,
+    "country": "kastovia",
+    "undeletable": true
+  },
+  {
+    "id": "offer3",
+    "resource": "Iron",
+    "amount": 4,
+    "wantResource": "Emeralds",
+    "wantAmount": 1,
+    "country": "heimili",
+    "undeletable": true
+  }
+]

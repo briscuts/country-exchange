@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Country Resource Exchange Rates with Backend Integration</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #121212;
+    color: #e0e0e0;
+    margin: 0;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+  .container {
+    background: #1f2937;
+    border-radius: 12px;
+    padding: 2rem 3rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    max-width: 620px;
+    width: 100%;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #34d399;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  #loginForm, #logoutSection {
+    margin-bottom: 1.5rem;
+    background-color: #283044;
+    padding: 1rem;
+    border-radius: 8px;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: #94d2bd;
+  }
+  input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-radius: 5px;
+    border: none;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+  button {
+    background-color: #10b981;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  button:hover:not(:disabled) {
+    background-color: #0f766e;
+  }
+  button:disabled {
+    background-color: #555;
+    cursor: not-allowed;
+  }
+  .tabs {
+    display: flex;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #374151;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.75rem 0;
+    cursor: pointer;
+    font-weight: 600;
+    background-color: #334155;
+    border: none;
+    color: #94a3b8;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    margin-right: 2px;
+  }
+  .tab:last-child {
+    margin-right: 0;
+  }
+  .tab:hover {
+    background-color: #475569;
+    color: #d1d5db;
+  }
+  .tab.active {
+    cursor: default;
+    color: white;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #374151;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #065f46;
+    color: #d1fae5;
+  }
+  tbody tr:hover {
+    background-color: #083127;
+  }
+  td.value {
+    font-weight: 600;
+    color: #bbf7d0;
+  }
+  .resource-icon {
+    font-weight: 700;
+    color: #10b981;
+    margin-right: 6px;
+  }
+  form#offerForm {
+    background-color: #283044;
+    padding: 1rem;
+    border-radius: 8px;
+  }
+  /* Delete button style */
+  .delete-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s;
+  }
+  .delete-btn:hover {
+    background: #b91c1c;
+  }
+  /* Protected label style */
+  td.protected {
+    color: #bbb;
+    font-style: italic;
+    user-select: none;
+    text-align: center;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1 id="countryTitle">Country Resource Exchange Rates</h1>
+
+  <div id="loginForm">
+    <form id="login">
+      <label for="username">Country Username:</label>
+      <input list="countries" id="username" name="username" autocomplete="off" required />
+      <datalist id="countries">
+        <option value="marquet"></option>
+        <option value="kastovia"></option>
+        <option value="heimili"></option>
+      </datalist>
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit">Log In</button>
+    </form>
+  </div>
+
+  <div id="logoutSection" style="display:none;">
+    <p>You are logged in as <strong id="loggedInUser"></strong>.</p>
+    <button id="logoutBtn">Log Out</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-country="marquet">Marquet</button>
+    <button class="tab" data-country="kastovia">Kastovia</button>
+    <button class="tab" data-country="heimili">Heimili Tónlistar</button>
+  </div>
+
+  <table id="exchangeTable">
+    <thead>
+      <tr>
+        <th>Resource (We Sell)</th>
+        <th>Amount</th>
+        <th>Resource (We Want)</th>
+        <th>Amount</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Offers will be loaded here -->
+    </tbody>
+  </table>
+
+  <form id="offerForm" style="display:none;">
+    <h3>Add a New Offer</h3>
+    <label for="resourceInput">Resource Name (We Sell):</label>
+    <input type="text" id="resourceInput" name="resource" placeholder="e.g. Sakura Wood" required />
+
+    <label for="amountInput">Amount (We Sell):</label>
+    <input type="number" id="amountInput" name="amount" min="1" placeholder="e.g. 64" required />
+
+    <label for="wantResourceInput">Resource Name (We Want):</label>
+    <input type="text" id="wantResourceInput" name="wantResource" placeholder="e.g. Gold Nuggets" required />
+
+    <label for="wantAmountInput">Amount (We Want):</label>
+    <input type="number" id="wantAmountInput" name="wantAmount" min="1" placeholder="e.g. 10" required />
+
+    <button type="submit">Add Offer</button>
+  </form>
+</div>
+
+<!-- Socket.IO client -->
+<script src="/socket.io/socket.io.js"></script>
+<!-- Your main script -->
+<script>
+  // Base backend API URL (same origin)
+  const API_BASE = '';
+
+  let token = localStorage.getItem('authToken') || null;
+  let loggedInUser = null;
+  let currentTab = 'marquet';
+
+  const loginFormDiv = document.getElementById('loginForm');
+  const logoutSection = document.getElementById('logoutSection');
+  const loggedInUserSpan = document.getElementById('loggedInUser');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const tabsDiv = document.getElementById('tabs');
+  const tabButtons = tabsDiv.querySelectorAll('.tab');
+  const title = document.getElementById('countryTitle');
+  const table = document.getElementById('exchangeTable');
+  const tbody = table.querySelector('tbody');
+  const offerForm = document.getElementById('offerForm');
+
+  // Connect Socket.IO
+  const socket = io();
+
+  socket.on('offer-updated', data => {
+    if (data.country === currentTab) {
+      loadTable(currentTab);
+    }
+  });
+
+  function getHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return headers;
+  }
+
+  function updateInterface() {
+    if (loggedInUser) {
+      loginFormDiv.style.display = 'none';
+      logoutSection.style.display = 'block';
+      offerForm.style.display = currentTab === loggedInUser.country ? 'block' : 'none';
+      loggedInUserSpan.textContent = `${loggedInUser.username} (${loggedInUser.country})`;
+    } else {
+      loginFormDiv.style.display = 'block';
+      logoutSection.style.display = 'none';
+      offerForm.style.display = 'none';
+      loggedInUserSpan.textContent = '';
+    }
+    tabButtons.forEach(tab => {
+      const country = tab.getAttribute('data-country');
+      tab.classList.toggle('active', country === currentTab);
+    });
+    title.textContent = `Exchange Offers: ${currentTab.charAt(0).toUpperCase() + currentTab.slice(1)}`;
+  }
+
+  async function loadTable(country) {
+    tbody.innerHTML = '';
+    try {
+      const res = await fetch(`${API_BASE}/api/offers?country=${country}`);
+      if (!res.ok) throw new Error('Failed to load offers');
+      const offers = await res.json();
+
+      if (!Array.isArray(offers) || offers.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="5" style="text-align:center; font-style: italic; color:#bbb;">No offers available</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      offers.forEach(offer => {
+        const tr = document.createElement('tr');
+
+        const tdResource = document.createElement('td');
+        tdResource.textContent = offer.resource || '';
+        tdResource.classList.add('resource-icon');
+        tdResource.style.fontWeight = 'normal';
+
+        const tdAmount = document.createElement('td');
+        tdAmount.textContent = offer.amount || '';
+        tdAmount.classList.add('value');
+
+        const tdWantResource = document.createElement('td');
+        tdWantResource.textContent = offer.wantResource || '';
+
+        const tdWantAmount = document.createElement('td');
+        tdWantAmount.textContent = offer.wantAmount || '';
+
+        const tdActions = document.createElement('td');
+
+        if (loggedInUser && loggedInUser.country === country && !offer.undeletable) {
+          const delBtn = document.createElement('button');
+          delBtn.textContent = 'Delete';
+          delBtn.className = 'delete-btn';
+          delBtn.title = 'Delete this offer';
+
+          delBtn.addEventListener('click', async () => {
+            if (confirm(`Delete offer:\nSell "${offer.resource}" (${offer.amount}) for "${offer.wantResource}" (${offer.wantAmount})?`)) {
+              try {
+                const delRes = await fetch(`${API_BASE}/api/offers/${offer.id}`, {
+                  method: 'DELETE',
+                  headers: getHeaders()
+                });
+                if (!delRes.ok) {
+                  const errorData = await delRes.json();
+                  alert('Error deleting offer: ' + (errorData.error || delRes.statusText));
+                }
+              } catch (e) {
+                alert('Network error deleting offer.');
+                console.error(e);
+              }
+            }
+          });
+
+          tdActions.appendChild(delBtn);
+        } else if (offer.undeletable) {
+          tdActions.textContent = 'Protected';
+          tdActions.classList.add('protected');
+        }
+
+        tr.appendChild(tdResource);
+        tr.appendChild(tdAmount);
+        tr.appendChild(tdWantResource);
+        tr.appendChild(tdWantAmount);
+        tr.appendChild(tdActions);
+
+        tbody.appendChild(tr);
+      });
+    } catch (error) {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error loading offers</td></tr>`;
+      console.error(error);
+    }
+  }
+
+  async function activateTab(country) {
+    currentTab = country;
+    tabButtons.forEach(tab => {
+      tab.classList.toggle('active', tab.getAttribute('data-country') === country);
+    });
+    title.textContent = `Exchange Offers: ${country.charAt(0).toUpperCase() + country.slice(1)}`;
+    updateInterface();
+    await loadTable(country);
+  }
+
+  function logoutUser() {
+    token = null;
+    loggedInUser = null;
+    localStorage.removeItem('authToken');
+    updateInterface();
+    loadTable(currentTab);
+    offerForm.style.display = 'none';
+  }
+
+  async function loginUser(username, password) {
+    try {
+      const res = await fetch(`${API_BASE}/api/login`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Login failed');
+      }
+
+      const data = await res.json();
+      token = data.token;
+      loggedInUser = { username: data.username, country: data.country };
+      localStorage.setItem('authToken', token);
+      updateInterface();
+      await loadTable(currentTab);
+      return true;
+    } catch (err) {
+      alert('Login error: ' + err.message);
+      return false;
+    }
+  }
+
+  document.getElementById('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const username = e.target.username.value.trim().toLowerCase();
+    const password = e.target.password.value;
+    if (!username || !password) {
+      alert('Please enter username and password');
+      return;
+    }
+    if (await loginUser(username, password)) {
+      e.target.reset();
+      if (currentTab !== loggedInUser.country) {
+        await activateTab(loggedInUser.country);
+      } else {
+        await loadTable(currentTab);
+      }
+      offerForm.style.display = 'block';
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    logoutUser();
+  });
+
+  tabsDiv.addEventListener('click', e => {
+    if (!e.target.classList.contains('tab')) return;
+    const country = e.target.getAttribute('data-country');
+    activateTab(country);
+  });
+
+  offerForm.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    if (!loggedInUser) {
+      alert('You must be logged in to add offers.');
+      return;
+    }
+    if (currentTab !== loggedInUser.country) {
+      alert('You can only add offers to your own country.');
+      return;
+    }
+
+    const resource = document.getElementById('resourceInput').value.trim();
+    const amount = parseInt(document.getElementById('amountInput').value);
+    const wantResource = document.getElementById('wantResourceInput').value.trim();
+    const wantAmount = parseInt(document.getElementById('wantAmountInput').value);
+
+    if (!resource || !amount || !wantResource || !wantAmount) {
+      alert('Please fill in all fields correctly.');
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/api/offers`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({ resource, amount, wantResource, wantAmount, country: loggedInUser.country })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert('Error adding offer: ' + (err.error || res.statusText));
+        return;
+      }
+      offerForm.reset();
+      document.getElementById('resourceInput').focus();
+    } catch (err) {
+      alert('Network error adding offer.');
+      console.error(err);
+    }
+  });
+
+  // On page load init
+  async function init() {
+    if (token) {
+      // No backend token validation endpoint in this demo,
+      // so user has to login again on reload.
+      loggedInUser = null;
+    }
+    updateInterface();
+    await activateTab(currentTab);
+  }
+
+  init();
+</script>
+
+</body>
+</html>
